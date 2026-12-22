@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - AI Precision Agriculture</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+
+            /* FULL PAGE BACKGROUND IMAGE */
+            background-image:
+                url("{{ url_for('static', filename='images/dashboard_cover.jpg') }}");
+
+            background-size: 100% 100%;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+
+            text-align: center;
+        }
+
+        /* HEADER */
+        header {
+            background: rgba(36, 122, 59, 0.90);
+            color: white;
+            padding: 20px;
+        }
+
+        header h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        header h2 {
+            font-size: 23px;
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            padding: 45px 20px;
+        }
+
+        /* WELCOME SECTION */
+        .welcome {
+            color: white;
+            margin-bottom: 35px;
+            text-shadow: 1px 2px 5px black;
+        }
+
+        .welcome h2 {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .welcome p {
+            font-size: 18px;
+        }
+
+        /* MODULE BUTTONS */
+        .modules {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .modules a {
+            background: rgba(255, 255, 255, 0.92);
+            color: #247a3b;
+            padding: 25px 15px;
+            text-decoration: none;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.3);
+            font-weight: bold;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .modules a:hover {
+            background: #dff0df;
+            transform: translateY(-5px);
+        }
+
+        /* LOGOUT */
+        .modules a.logout {
+            color: #247a3b;
+            background: rgba(255,255,255,0.92);
+        }
+
+        .modules a.logout:hover {
+            background: #dff0df;
+            color:#176b3a;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 700px) {
+            header h1 {
+                font-size: 23px;
+            }
+
+            .modules {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .modules a {
+                padding: 20px 10px;
+                font-size: 14px;
+            }
+
+            body {
+                background-attachment: scroll;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .modules {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h1>AI Powered Precision Agriculture</h1>
+        <h2>Dashboard</h2>
+    </header>
+
+    <!-- DASHBOARD CONTENT -->
+    <div class="container">
+
+        <div class="welcome">
+            <h2>Welcome, {{ session['username'] }}!</h2>
+            <p>Select a module below.</p>
+        </div>
+
+        <!-- DASHBOARD MODULES -->
+        <div class="modules">
+
+            <a href="/data_collection">
+                Data Collection
+            </a>
+
+            <a href="/crop_recommendation">
+                Crop Recommendation
+            </a>
+
+            <a href="/fertilizer_recommendation">
+                Fertilizer Recommendation
+            </a>
+
+            <a href="/irrigation_recommendation">
+                Irrigation Recommendation
+            </a>
+
+            <a href="{{ url_for('ai_prediction') }}">
+                AI Prediction
+            </a>
+
+            <a href="/plant_disease">
+                Plant Disease Detection
+            </a>
+
+            <a href="{{ url_for('logout') }}" class="logout">
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

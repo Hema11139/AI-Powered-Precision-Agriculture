@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CropWise Insights</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            min-height: 100%;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation Bar */
+
+        nav {
+            background: #104d2b;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            color: white;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        nav .links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            font-weight: bold;
+        }
+
+        nav .links a:hover {
+            color: #a8e063;
+        }
+
+        /* Hero Section */
+
+        .hero {
+            flex: 1;
+            min-height: calc(100vh - 70px);
+
+            background:
+                linear-gradient(
+                    rgba(0, 30, 10, 0.55),
+                    rgba(0, 30, 10, 0.55)
+                ),
+                url("{{ url_for('static', filename='images/agriculture_home_hero.jpg') }}");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+
+            display: flex;
+            align-items: center;
+            padding: 70px 8%;
+        }
+
+        .hero-content {
+            max-width: 700px;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 55px;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: #a8e063;
+        }
+
+        .tagline {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #d5f5b0;
+            font-style: italic;
+        }
+
+        .hero p {
+            font-size: 18px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        /* Get Started Button */
+
+        .btn {
+            display: inline-block;
+            background: #55a630;
+            color: white;
+            padding: 16px 35px;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 17px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #347a20;
+            transform: translateY(-3px);
+        }
+
+        /* Responsive Design */
+
+        @media (max-width: 768px) {
+
+            nav {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav .links a {
+                margin: 8px;
+                display: inline-block;
+            }
+
+            .hero {
+                min-height: calc(100vh - 120px);
+                padding: 40px 6%;
+            }
+
+            .hero h1 {
+                font-size: 38px;
+            }
+
+            .tagline {
+                font-size: 20px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav>
+
+        <div class="logo">
+            🌱 CropWise Insights
+        </div>
+
+        <div class="links">
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/register">Register</a>
+            <a href="/login">Login</a>
+        </div>
+
+    </nav>
+
+    <!-- Home Page Hero Section -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <h1>
+                Smart Agriculture,
+                <span>Better Future</span>
+            </h1>
+
+            <p class="tagline">
+                "Smarter Decisions, Better Harvest"
+            </p>
+
+            <p>
+                An AI-Powered Precision Agriculture
+                Decision Support System.
+            </p>
+
+            <p>
+                Make better farming decisions with
+                Artificial Intelligence, Machine Learning,
+                and smart agricultural technology.
+            </p>
+
+            <a class="btn" href="/register">
+                Get Started →
+            </a>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

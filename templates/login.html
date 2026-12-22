@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | CropWise Insights</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            min-height: 100svh;
+            width: 100%;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background:
+                linear-gradient(
+                    rgba(0, 30, 10, 0.35),
+                    rgba(0, 30, 10, 0.40)
+                ),
+                url("{{ url_for('static', filename='images/images.jpg') }}");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* LOGIN BOX */
+
+        .login-container {
+            width: 360px;
+            max-width: 92%;
+            background: white;
+            padding: 35px 30px;
+            border-radius: 12px;
+            text-align: center;
+
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+        }
+
+        /* LOGO */
+
+        .logo {
+            font-size: 45px;
+            margin-bottom: 8px;
+        }
+
+        .brand {
+            color: #176b3a;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .tagline {
+            color: #6b806d;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #234d30;
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        /* INPUT FIELDS */
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #31563b;
+            font-size: 14px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #228b45;
+            box-shadow: 0 0 5px rgba(34,139,69,0.25);
+        }
+
+        /* LOGIN BUTTON */
+
+        .login-btn {
+            width: 100%;
+            padding: 13px;
+            background: #176b3a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #0e4826;
+        }
+
+        /* REGISTER */
+
+        .register-text {
+            margin-top: 22px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .register-text a {
+            color: #176b3a;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .register-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* FLASH MESSAGE */
+
+        .message {
+            background: #ffe5e5;
+            color: #a12626;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        /* MOBILE */
+
+        @media(max-width: 480px) {
+            .login-container {
+                padding: 28px 22px;
+            }
+
+            body {
+                background-attachment: scroll;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="logo">🌱</div>
+
+        <div class="brand">
+            CropWise Insights
+        </div>
+
+        <p class="tagline">
+            Smarter Decisions, Better Harvest.
+        </p>
+
+        <h2>Welcome Back!</h2>
+
+        <p class="subtitle">
+            Login to your account
+        </p>
+
+        <form method="POST">
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="input-group">
+                <label for="username">Username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter username"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="login-btn">
+                LOGIN
+            </button>
+
+        </form>
+
+        <p class="register-text">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Register</a>
+        </p>
+
+    </div>
+
+</body>
+</html>

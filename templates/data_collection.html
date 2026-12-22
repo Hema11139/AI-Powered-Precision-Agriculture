@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Data Collection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url("{{url_for('static',filename='images/Data Collection.png')}}");
+            background-size: cover;
+            background-position:center;
+            background-repeat:no-repeat;
+            background-attachment:fixed;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            background:rgba(255,255,255,0.90);
+            max-width: 500px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px #ccc;
+        }
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 9px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #247a3b;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            cursor: pointer;
+        }
+        a {
+            color: #247a3b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Data Collection</h1>
+    <p>Enter soil and weather information</p>
+
+    <form method="POST" action="/data_collection">
+
+        <input type="number" name="nitrogen" placeholder="Nitrogen (N)" required>
+
+        <input type="number" name="phosphorus" placeholder="Phosphorus (P)" required>
+
+        <input type="number" name="potassium" placeholder="Potassium (K)" required>
+
+        <input type="number" step="any" name="temperature" placeholder="Temperature (°C)" required>
+
+        <input type="number" step="any" name="humidity" placeholder="Humidity (%)" required>
+
+        <input type="number" step="any" name="ph" placeholder="Soil pH" required>
+
+        <input type="number" step="any" name="rainfall" placeholder="Rainfall (mm)" required>
+
+        <button type="submit">Submit Data</button>
+
+    </form>
+
+    <p style="color: green;">{{ message }}</p>
+
+    <a href="/dashboard">Back to Dashboard</a>
+</div>
+
+</body>
+</html>
+

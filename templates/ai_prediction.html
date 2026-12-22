@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Precision Agriculture Prediction</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image:url("{{url_for('static',filename='images/ai prediction.jpg')}}");
+            background-size:cover;
+            background-position:center;
+            background-repeat:no-repeat;
+            text-align:center;
+            padding: 25px;
+            min-height:100vh;
+            margin:0;
+        }
+
+        .container {
+            max-width: rgba(255,255,255,0.85);
+            padding: 30px;
+            max-width:500px;
+            margin:auto;
+            border-radius: 12px;
+        }
+
+        h2, h3 {
+            color: #176b35;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+        }
+
+        input {
+            padding: 9px;
+            margin: 8px 0 15px;
+            width: 95%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #198754;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #146c43;
+        }
+
+        .error {
+            color: red;
+            background: #ffeaea;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #176b35;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>AI Powered Precision Agriculture</h2>
+
+    <h3>Enter Agricultural Data</h3>
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form action="/ai_prediction"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <label>Nitrogen:</label>
+        <input type="number" name="nitrogen"
+               step="any" required>
+
+        <label>Phosphorus:</label>
+        <input type="number" name="phosphorus"
+               step="any" required>
+
+        <label>Potassium:</label>
+        <input type="number" name="potassium"
+               step="any" required>
+
+        <label>Temperature:</label>
+        <input type="number" name="temperature"
+               step="any" required>
+
+        <label>Humidity:</label>
+        <input type="number" name="humidity"
+               step="any" required>
+
+        <label>pH:</label>
+        <input type="number" name="ph"
+               step="any" required>
+
+        <label>Rainfall:</label>
+        <input type="number" name="rainfall"
+               step="any" required>
+
+        <h3>Upload Plant Leaf Image</h3>
+
+        <input type="file"
+               name="leaf_image"
+               accept="image/*"
+               required>
+
+        <br><br>
+
+        <button type="submit">Predict All</button>
+
+    </form>
+
+    <a href="/dashboard">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fertilizer Recommendation</title>
+    <style>
+        body {
+            font-family: Arial,sans-serif;
+            background-image: url("{{url_for('static',filename='images/fertilizer.jpg')}}");
+            background-size:cover;
+            background-position:center;
+            background-repeat:no-repeat;
+            background-attachment:fixed;
+            text-align: center;
+            padding: 30px;
+            min-height:100vh;
+            margin:0;
+        }
+
+        .container {
+            background: rgba(255,255,255,0.85);
+            padding: 30px;
+            max-width: 500px;
+            margin: auto;
+            border-radius: 12px;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px;
+        }
+
+        button {
+            background: green;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .result {
+            color: green;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🌱 Fertilizer Recommendation</h1>
+
+    <p>Enter soil nutrient values</p>
+
+    <form method="POST">
+
+        <input type="number" step="any"
+        name="nitrogen" placeholder="Nitrogen (N)" required>
+
+        <input type="number" step="any"
+        name="phosphorus" placeholder="Phosphorus (P)" required>
+
+        <input type="number" step="any"
+        name="potassium" placeholder="Potassium (K)" required>
+
+        <br>
+
+        <button type="submit">Recommend Fertilizer</button>
+
+    </form>
+
+    {% if recommendation %}
+    <div class="result">
+        <h3>{{ recommendation }}</h3>
+    </div>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

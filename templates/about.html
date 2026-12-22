@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>About | CropWise Insights</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ENTIRE PAGE BACKGROUND IMAGE */
+
+        body {
+            font-family: Arial, sans-serif;
+            color: #263b2b;
+            min-height: 100vh;
+
+            background-image:
+                url("{{ url_for('static', filename='images/about.avif') }}");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* NAVIGATION BAR */
+
+        nav {
+            background: rgba(20, 83, 45, 0.90);
+            padding: 18px 7%;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        nav h2 {
+            color: white;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #b7f7a5;
+        }
+
+        /* HERO SECTION */
+
+
+        .hero {
+            min-height: 480px;
+
+            background: rgba(0, 0, 0, 0.20);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            text-align: center;
+            padding: 50px 20px;
+            color: white;
+        }
+
+        .hero-content {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+
+            text-shadow: 2px 2px 6px black;
+        }
+
+        .hero p {
+            font-size: 19px;
+            line-height: 1.8;
+
+            text-shadow: 1px 1px 5px black;
+        }
+
+        /* GENERAL SECTIONS */
+
+        .section {
+            padding: 65px 8%;
+            text-align: center;
+
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .section h2 {
+            color: #176b3a;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .intro {
+            max-width: 900px;
+            margin: auto;
+            line-height: 1.9;
+            font-size: 17px;
+        }
+
+        /* FEATURE CARDS */
+
+        .cards {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(230px, 1fr));
+
+            gap: 25px;
+            margin-top: 35px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+
+            padding: 30px 22px;
+            border-radius: 16px;
+
+            box-shadow: 0 5px 18px rgba(0,0,0,0.15);
+
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+        }
+
+        .card .emoji {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #176b3a;
+            margin-bottom: 14px;
+        }
+
+        .card p {
+            line-height: 1.7;
+        }
+
+        /* MISSION AND VISION BACKGROUND */
+
+        .highlight {
+            background: rgba(227, 241, 223, 0.88);
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: rgba(20, 83, 45, 0.92);
+
+            color: white;
+            text-align: center;
+            padding: 22px;
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        @media (max-width: 600px) {
+
+            nav {
+                justify-content: center;
+            }
+
+            nav a {
+                margin: 8px;
+            }
+
+            .hero {
+                min-height: 400px;
+            }
+
+            .hero h1 {
+                font-size: 34px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .section h2 {
+                font-size: 26px;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <nav>
+
+        <h2>🌱 CropWise Insights</h2>
+
+        <div>
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('about') }}">About</a>
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Register</a>
+        </div>
+
+    </nav>
+
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <h1>About CropWise Insights</h1>
+
+            <p>
+                Smarter Decisions, Better Harvest.
+                Bringing Artificial Intelligence and agriculture together
+                to support smarter and more sustainable farming.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- WHO WE ARE -->
+
+    <section class="section">
+
+        <h2>Who We Are</h2>
+
+        <p class="intro">
+
+            CropWise Insights is an AI-powered precision agriculture
+            system designed to help farmers make better farming decisions.
+            It uses agricultural data and machine learning techniques
+            to provide crop, fertilizer and irrigation recommendations.
+            It also supports plant disease detection through leaf images.
+
+        </p>
+
+    </section>
+
+
+    <!-- MISSION AND VISION -->
+
+    <section class="section highlight">
+
+        <h2>Our Mission & Vision</h2>
+
+        <div class="cards">
+
+            <div class="card">
+
+                <div class="emoji">🎯</div>
+
+                <h3>Our Mission</h3>
+
+                <p>
+                    To help farmers use technology and data-driven
+                    recommendations for efficient and informed farming.
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="emoji">🌍</div>
+
+                <h3>Our Vision</h3>
+
+                <p>
+                    To encourage sustainable agriculture through
+                    artificial intelligence and smart farming solutions.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FEATURES SECTION -->
+
+    <section class="section">
+
+        <h2>Why Choose CropWise Insights?</h2>
+
+        <div class="cards">
+
+            <div class="card">
+
+                <div class="emoji">🌾</div>
+
+                <h3>Crop Recommendation</h3>
+
+                <p>
+                    Get crop suggestions based on soil and weather conditions.
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="emoji">🧪</div>
+
+                <h3>Fertilizer Recommendation</h3>
+
+                <p>
+                    Get fertilizer guidance based on agricultural input data.
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="emoji">💧</div>
+
+                <h3>Smart Irrigation</h3>
+
+                <p>
+                    Receive irrigation recommendations for better water management.
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="emoji">🤖</div>
+
+                <h3>AI Predictions</h3>
+
+                <p>
+                    Explore machine-learning-based agricultural predictions.
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="emoji">🍃</div>
+
+                <h3>Plant Disease Detection</h3>
+
+                <p>
+                    Upload a leaf image to get an AI-generated disease category prediction.
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="emoji">📊</div>
+
+                <h3>Data Collection</h3>
+
+                <p>
+                    Collect and store agricultural information for analysis.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            © 2026 CropWise Insights |
+            Smarter Decisions, Better Harvest 🌱
+        </p>
+
+    </footer>
+
+</body>
+</html>

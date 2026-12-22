@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced Agriculture Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f2;
+            color: #26352b;
+        }
+
+        header {
+            background: #14532d;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 15px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .card, .chart-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: #176b35;
+        }
+
+        .value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #198754;
+            overflow-wrap: anywhere;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+        }
+
+        .chart-area {
+            position: relative;
+            height: 300px;
+        }
+
+        .workflow {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .step {
+            background: #e0f2e5;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .arrow {
+            color: #198754;
+            font-size: 24px;
+        }
+
+        .buttons {
+            text-align: center;
+            margin: 25px;
+        }
+
+        button {
+            background: #198754;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            margin: 8px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #14532d;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                margin: 10px;
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AI Agriculture Analytics Dashboard</h1>
+    <p>Precision Agriculture Prediction Report</p>
+</header>
+
+<div class="container">
+
+    <h2>AI Prediction Results</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>🌱 Crop Recommendation</h3>
+            <div class="value">{{ prediction }}</div>
+        </div>
+
+        <div class="card">
+            <h3>🧪 Fertilizer Recommendation</h3>
+            <div class="value">{{ fertilizer_recommendation }}</div>
+        </div>
+
+        <div class="card">
+            <h3>💧 Irrigation Recommendation</h3>
+            <div class="value">{{ irrigation_recommendation }}</div>
+        </div>
+
+        <div class="card">
+            <h3>🍃 Plant Disease Detection</h3>
+            <div class="value">{{ disease_prediction }}</div>
+        </div>
+
+    </div>
+
+    <h2>Agricultural Data Visualization</h2>
+
+    <div class="charts">
+
+        <div class="chart-card">
+            <h3>NPK Nutrient Distribution</h3>
+            <div class="chart-area">
+                <canvas id="npkChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Environmental Conditions</h3>
+            <div class="chart-area">
+                <canvas id="environmentChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Agricultural Parameter Analysis</h3>
+            <div class="chart-area">
+                <canvas id="radarChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <h2>AI Prediction Workflow</h2>
+
+    <div class="card">
+        <div class="workflow">
+            <div class="step">Input Data</div>
+            <span class="arrow">→</span>
+            <div class="step">AI Analysis</div>
+            <span class="arrow">→</span>
+            <div class="step">Crop Prediction</div>
+            <span class="arrow">→</span>
+            <div class="step">Fertilizer & Irrigation</div>
+            <span class="arrow">→</span>
+            <div class="step">Disease Detection</div>
+            <span class="arrow">→</span>
+            <div class="step">Final Report</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Input Data Summary</h2>
+        <p>Nitrogen: {{ chart_n }}</p>
+        <p>Phosphorus: {{ chart_p }}</p>
+        <p>Potassium: {{ chart_k }}</p>
+        <p>Temperature: {{ chart_temperature }} °C</p>
+        <p>Humidity: {{ chart_humidity }} %</p>
+        <p>pH: {{ chart_ph }}</p>
+        <p>Rainfall: {{ chart_rainfall }} mm</p>
+    </div>
+
+    <div class="buttons">
+        <button onclick="window.location.href='/ai_prediction'">
+            Back to Prediction
+        </button>
+
+        <button onclick="window.location.href='/dashboard'">
+            Back to Dashboard
+        </button>
+
+        <button onclick="window.print()">
+            Download / Print Report
+        </button>
+    </div>
+
+</div>
+
+<script>
+    const nitrogen = {{ chart_n | tojson }};
+    const phosphorus = {{ chart_p | tojson }};
+    const potassium = {{ chart_k | tojson }};
+
+    const temperature = {{ chart_temperature | tojson }};
+    const humidity = {{ chart_humidity | tojson }};
+    const rainfall = {{ chart_rainfall | tojson }};
+    const ph = {{ chart_ph | tojson }};
+
+    new Chart(document.getElementById("npkChart"), {
+        type: "pie",
+        data: {
+            labels: ["Nitrogen", "Phosphorus", "Potassium"],
+            datasets: [{
+                data: [nitrogen, phosphorus, potassium]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    new Chart(document.getElementById("environmentChart"), {
+        type: "bar",
+        data: {
+            labels: ["Temperature", "Humidity", "Rainfall"],
+            datasets: [{
+                label: "Environmental Values",
+                data: [temperature, humidity, rainfall]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("radarChart"), {
+        type: "radar",
+        data: {
+            labels: [
+                "Nitrogen", "Phosphorus", "Potassium",
+                "Temperature", "Humidity", "pH", "Rainfall"
+            ],
+            datasets: [{
+                label: "Agricultural Parameters",
+                data: [
+                    nitrogen, phosphorus, potassium,
+                    temperature, humidity, ph, rainfall
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

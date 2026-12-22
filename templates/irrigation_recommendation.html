@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Irrigation Recommendation</title>
+    <style>
+        body {
+            font-family: Arial,sans-serif;
+            background-image:url("{{url_for('static',filename='images/irrigation.jpg')}}");
+            background-size:cover;
+            background-position:center;
+            background-repeat:no-repeat;
+            background-attachment:fixed;
+            text-align: center;
+            padding: 30px;
+            min-height:100vh;
+            margin:0;
+        }
+
+        .container {
+            background: rgba(255,255,255,0.85);
+            padding: 30px;
+            max-width: 500px;
+            margin: auto;
+            border-radius: 12px;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px;
+        }
+
+        button {
+            background: blue;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .result {
+            color: green;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Irrigation Recommendation</h1>
+
+    <form method="POST">
+
+        <input type="number" step="any"
+        name="temperature" placeholder="Temperature" required>
+
+        <input type="number" step="any"
+        name="humidity" placeholder="Humidity" required>
+
+        <input type="number" step="any"
+        name="rainfall" placeholder="Rainfall" required>
+
+        <button type="submit">Recommend Irrigation</button>
+
+    </form>
+
+    {% if recommendation %}
+    <div class="result">
+        <h3>{{ recommendation }}</h3>
+    </div>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

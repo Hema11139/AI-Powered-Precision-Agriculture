@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Plant Disease Detection</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-image: url("{{url_for('static',filename='images/damaged_leaves.jpg')}}");
+            background-size: cover;
+            background-position:center center;
+            background-repeat:no-repeat;
+            background-attachment:fixed;
+            color:#263b2a;
+        }
+
+        header {
+            background: #176b3a;
+            color: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            font-size: 23px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 45px 15px 25px;
+        }
+
+        .hero h1 {
+            color: #176b3a;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: #647568;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 20px auto 50px;
+            padding: 30px;
+            background: rgba(255,255,255,0.90);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .upload-box {
+            border: 2px dashed #65a879;
+            background: rgba(245,251,245,0.90);
+            border-radius: 12px;
+            padding: 30px 15px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .leaf-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        input[type="file"] {
+            display: block;
+            margin: 18px auto;
+            max-width: 100%;
+        }
+/* Center camera preview */
+#camera {
+    display: block;
+    margin: 15px auto;
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+/* Center captured leaf image */
+#preview {
+    display: none;
+    max-width: 220px;
+    max-height: 220px;
+    width: 100%;
+    object-fit: contain;
+    margin: 15px auto;
+    border-radius: 10px;
+}
+.upload-box form {
+    text-align: center;
+}
+
+.upload-box button {
+    margin: 10px auto;
+}
+        
+        
+
+        button {
+            background: #218c4b;
+            color: white;
+            border: none;
+            padding: 13px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #146b36;
+        }
+
+        .result {
+            background: #e9f7ec;
+            border-left: 5px solid #218c4b;
+            padding: 20px;
+            margin-top: 25px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .result h3 {
+            color: #176b3a;
+            margin-bottom: 10px;
+        }
+
+        .dashboard {
+            display: inline-block;
+            margin-top: 25px;
+            color: #176b3a;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #176b3a;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                justify-content: center;
+                text-align: center;
+            }
+
+            nav a {
+                margin: 5px;
+                display: inline-block;
+            }
+
+            .container {
+                margin: 15px;
+                padding: 20px;
+            }
+
+            .hero h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌿 Smart Agriculture</h2>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>AI Plant Disease Detection</h1>
+    <p>
+        Upload a plant leaf image and let Artificial Intelligence
+        identify its disease category.
+    </p>
+</section>
+
+<div class="container">
+
+    <h2 style="text-align:center; color:#176b3a;">
+        🌱 Detect Plant Disease
+    </h2>
+
+    <div class="upload-box">
+        <div class="leaf-icon">🍃</div>
+
+        <h3>Upload Your Leaf Image</h3>
+
+        <p style="margin-top:10px; color:#647568;">
+            Choose a clear image of a plant leaf.
+        </p>
+
+<form action="{{ url_for('plant_disease') }}"
+      method="POST"
+      enctype="multipart/form-data">
+
+    <h3>Upload Leaf Image</h3>
+
+    <input type="file"
+           id="leaf_image"
+           name="leaf_image"
+           accept="image/*"
+           required
+           onchange="previewImage(event)">
+
+    <h3>Or Use Your Camera</h3>
+
+    <button type="button" onclick="openCamera()">
+        Open Camera
+    </button>
+
+    <br><br>
+
+    <video id="camera"
+           width="300"
+           height="220"
+           autoplay
+           playsinline
+           style="display:none;">
+    </video>
+
+    <br>
+
+    <button type="button"
+            onclick="capturePhoto()"
+            id="captureBtn"
+            style="display:none;">
+        Capture Photo
+    </button>
+
+    <button type="button"
+            onclick="stopCamera()"
+            id="stopBtn"
+            style="display:none;">
+        Stop Camera
+    </button>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <img id="preview"
+         alt="Leaf preview"
+         style="display:none; max-width:220px; margin:15px auto;">
+
+    <br>
+
+    <button type="submit">
+        Detect Disease
+    </button>
+
+</form>
+    </div>
+
+    {% if prediction %}
+    <div class="result">
+        <h3>🔍 Prediction Result</h3>
+        <p><strong>{{ prediction }}</strong></p>
+    </div>
+    {% endif %}
+
+    <div style="text-align:center;">
+        <a class="dashboard"
+           href="{{ url_for('dashboard') }}">
+           ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+<footer>
+    <p>AI Powered Precision Agriculture System</p>
+    <p>Smart Technology for Healthy Crops 🌾</p>
+</footer>
+
+
+<script>
+let cameraStream = null;
+
+function previewImage(event) {
+    const preview = document.getElementById("preview");
+    const file = event.target.files[0];
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+    }
+}
+
+async function openCamera() {
+    const video = document.getElementById("camera");
+
+    try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+        });
+
+        video.srcObject = cameraStream;
+        video.style.display = "block";
+
+        document.getElementById("captureBtn").style.display = "inline-block";
+        document.getElementById("stopBtn").style.display = "inline-block";
+
+    } catch (error) {
+        alert("Unable to open camera. Please allow camera permission.");
+        console.error(error);
+    }
+}
+
+function capturePhoto() {
+    const video = document.getElementById("camera");
+    const canvas = document.getElementById("canvas");
+    const preview = document.getElementById("preview");
+    const input = document.getElementById("leaf_image");
+
+    if (!video.videoWidth || !video.videoHeight) {
+        alert("Camera is not ready. Please wait.");
+        return;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob(function(blob) {
+        if (!blob) {
+            alert("Could not capture photo.");
+            return;
+        }
+
+        const photoFile = new File([blob], "captured_leaf.jpg", {
+            type: "image/jpeg"
+        });
+
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(photoFile);
+        input.files = dataTransfer.files;
+
+        preview.src = URL.createObjectURL(photoFile);
+        preview.style.display = "block";
+
+        alert("Photo captured successfully!");
+    }, "image/jpeg");
+}
+
+function stopCamera() {
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+
+    const video = document.getElementById("camera");
+    video.srcObject = null;
+    video.style.display = "none";
+
+    document.getElementById("captureBtn").style.display = "none";
+    document.getElementById("stopBtn").style.display = "none";
+}
+</script>
+</body>
+</html>
