@@ -3,7 +3,9 @@ import os
 import csv
 import json
 import sqlite3
+import threading
 from functools import wraps
+
 import numpy as np
 import pandas as pd
 import joblib
@@ -12,6 +14,7 @@ from flask import (
     Flask, render_template, request,
     redirect, url_for, session
 )
+
 from werkzeug.security import generate_password_hash, check_password_hash
 
 
@@ -39,38 +42,64 @@ DISEASE_CLASSES_PATH = os.path.join(MODEL_DIR, "disease_classes.json")
 
 
 # --------------------------------------------------
-# 2. LOAD EXISTING AI MODELS
+# 2. AI MODEL INITIALIZATION
 # --------------------------------------------------
 
 crop_model = None
 disease_model = None
 disease_classes = []
 
+disease_model_lock = threading.Lock()
+disease_prediction_lock = threading.Lock()
+
+# Load crop recommendation model
 try:
     if os.path.exists(CROP_MODEL_PATH):
         crop_model = joblib.load(CROP_MODEL_PATH)
         print("Crop recommendation model loaded successfully!")
     else:
         print("Crop model file not found:", CROP_MODEL_PATH)
+
 except Exception as e:
     print("Crop model loading error:", e)
 
 
-try:
-    if os.path.exists(DISEASE_MODEL_PATH):
-        from tensorflow.keras.models import load_model
+# Load disease model only when required
+def get_disease_model():
 
-        disease_model = load_model(DISEASE_MODEL_PATH)
+    global disease_model, disease_classes
 
-        with open(DISEASE_CLASSES_PATH, "r") as file:
-            disease_classes = json.load(file)
+    if disease_model is None:
 
-        print("Plant disease model loaded successfully!")
-        print("Disease categories:", disease_classes)
-    else:
-        print("Disease model file not found:", DISEASE_MODEL_PATH)
-except Exception as e:
-    print("Disease model loading error:", e)
+        with disease_model_lock:
+
+            if disease_model is None:
+
+                from tensorflow.keras.models import load_model
+
+                if not os.path.exists(DISEASE_MODEL_PATH):
+                    raise Exception("Disease model file not found.")
+
+                if not os.path.exists(DISEASE_CLASSES_PATH):
+                    raise Exception("Disease classes file not found.")
+
+                print("Loading plant disease model...")
+
+                model = load_model(
+                    DISEASE_MODEL_PATH,
+                    compile=False
+                )
+
+                with open(DISEASE_CLASSES_PATH, "r") as file:
+                    classes = json.load(file)
+
+                disease_model = model
+                disease_classes = classes
+
+                print("Plant disease model loaded successfully!")
+                print("Disease categories:", disease_classes)
+
+    return disease_model, disease_classes
 
 
 # --------------------------------------------------
@@ -78,6 +107,7 @@ except Exception as e:
 # --------------------------------------------------
 
 def create_database():
+
     conn = sqlite3.connect(DB_PATH)
 
     conn.execute("""
@@ -96,7 +126,9 @@ def create_database():
 
 
 def get_user_columns(conn):
+
     rows = conn.execute("PRAGMA table_info(users)").fetchall()
+
     return [row[1] for row in rows]
 
 
@@ -108,11 +140,15 @@ create_database()
 # --------------------------------------------------
 
 def login_required(function):
+
     @wraps(function)
     def wrapper(*args, **kwargs):
+
         if "username" not in session:
             return redirect(url_for("login"))
+
         return function(*args, **kwargs)
+
     return wrapper
 
 
@@ -122,6 +158,7 @@ def login_required(function):
 
 @app.route("/")
 def home():
+
     return render_template("home.html")
 
 
@@ -131,6 +168,7 @@ def home():
 
 @app.route("/about")
 def about():
+
     return render_template("about.html")
 
 
@@ -150,22 +188,34 @@ def register():
         password = request.form.get("password", "")
 
         if not username or not email or not password:
+
             message = "Please fill in all fields."
 
         else:
+
             conn = sqlite3.connect(DB_PATH)
 
             try:
+
                 columns = get_user_columns(conn)
 
                 password_column = next(
-                    (c for c in ["password", "password_hash", "hashed_password"]
-                     if c in columns),
+                    (
+                        c for c in [
+                            "password",
+                            "password_hash",
+                            "hashed_password"
+                        ]
+                        if c in columns
+                    ),
                     None
                 )
 
                 if "username" not in columns or not password_column:
-                    raise Exception("The existing users table has an unsupported structure.")
+
+                    raise Exception(
+                        "The existing users table has an unsupported structure."
+                    )
 
                 existing = conn.execute(
                     "SELECT username FROM users WHERE username = ?",
@@ -173,18 +223,23 @@ def register():
                 ).fetchone()
 
                 if existing:
+
                     message = "Username already exists. Please choose another."
 
                 elif "email" in columns and conn.execute(
-                    "SELECT email FROM users WHERE email = ?", (email,)
+                    "SELECT email FROM users WHERE email = ?",
+                    (email,)
                 ).fetchone():
+
                     message = "Email already registered."
 
                 else:
+
                     fields = ["username"]
                     values = [username]
 
                     if "email" in columns:
+
                         fields.append("email")
                         values.append(email)
 
@@ -200,17 +255,25 @@ def register():
                     )
 
                     conn.commit()
+
                     message = "Registration Successful!"
 
             except Exception as e:
+
                 conn.rollback()
+
                 print("Registration error:", e)
+
                 message = "Registration failed. Please check your details."
 
             finally:
+
                 conn.close()
 
-    return render_template("register.html", message=message)
+    return render_template(
+        "register.html",
+        message=message
+    )
 
 
 # --------------------------------------------------
@@ -230,16 +293,26 @@ def login():
         conn = sqlite3.connect(DB_PATH)
 
         try:
+
             columns = get_user_columns(conn)
 
             password_column = next(
-                (c for c in ["password", "password_hash", "hashed_password"]
-                 if c in columns),
+                (
+                    c for c in [
+                        "password",
+                        "password_hash",
+                        "hashed_password"
+                    ]
+                    if c in columns
+                ),
                 None
             )
 
             if "username" not in columns or not password_column:
-                raise Exception("The existing users table has an unsupported structure.")
+
+                raise Exception(
+                    "The existing users table has an unsupported structure."
+                )
 
             user = conn.execute(
                 f"SELECT {password_column} FROM users WHERE username = ?",
@@ -247,30 +320,42 @@ def login():
             ).fetchone()
 
             if user:
+
                 saved_password = user[0]
 
                 try:
+
                     valid_password = check_password_hash(
-                        saved_password, password
+                        saved_password,
+                        password
                     )
+
                 except (ValueError, TypeError):
+
                     valid_password = saved_password == password
 
                 if valid_password:
+
                     session["username"] = username
-                    conn.close()
+
                     return redirect(url_for("dashboard"))
 
             message = "Invalid username or password."
 
         except Exception as e:
+
             print("Login error:", e)
+
             message = "Login error. Please check the database."
 
         finally:
+
             conn.close()
 
-    return render_template("login.html", message=message)
+    return render_template(
+        "login.html",
+        message=message
+    )
 
 
 # --------------------------------------------------
@@ -280,6 +365,7 @@ def login():
 @app.route("/dashboard")
 @login_required
 def dashboard():
+
     return render_template("dashboard.html")
 
 
@@ -289,7 +375,9 @@ def dashboard():
 
 @app.route("/logout")
 def logout():
+
     session.clear()
+
     return redirect(url_for("login"))
 
 
@@ -306,6 +394,7 @@ def data_collection():
     if request.method == "POST":
 
         try:
+
             data = {
                 "nitrogen": float(request.form["nitrogen"]),
                 "phosphorus": float(request.form["phosphorus"]),
@@ -317,8 +406,13 @@ def data_collection():
             }
 
             fieldnames = [
-                "nitrogen", "phosphorus", "potassium",
-                "temperature", "humidity", "ph", "rainfall"
+                "nitrogen",
+                "phosphorus",
+                "potassium",
+                "temperature",
+                "humidity",
+                "ph",
+                "rainfall"
             ]
 
             file_exists = (
@@ -327,7 +421,11 @@ def data_collection():
             )
 
             with open(CSV_PATH, "a", newline="") as file:
-                writer = csv.DictWriter(file, fieldnames=fieldnames)
+
+                writer = csv.DictWriter(
+                    file,
+                    fieldnames=fieldnames
+                )
 
                 if not file_exists:
                     writer.writeheader()
@@ -337,7 +435,9 @@ def data_collection():
             message = "Data saved successfully to CSV!"
 
         except Exception as e:
+
             print("Data collection error:", e)
+
             message = "Error saving data: " + str(e)
 
     return render_template(
@@ -353,7 +453,10 @@ def data_collection():
 def predict_crop(values):
 
     if crop_model is None:
-        raise Exception("Crop model is not loaded. Check crop_model.pkl.")
+
+        raise Exception(
+            "Crop model is not loaded. Check crop_model.pkl."
+        )
 
     input_values = [
         values["nitrogen"],
@@ -365,7 +468,6 @@ def predict_crop(values):
         values["rainfall"]
     ]
 
-    # Use the exact feature names used during model training.
     if hasattr(crop_model, "feature_names_in_"):
 
         feature_names = list(crop_model.feature_names_in_)
@@ -391,7 +493,10 @@ def predict_crop(values):
         input_data = pd.DataFrame([row])
 
     else:
-        input_data = np.array(input_values).reshape(1, -1)
+
+        input_data = np.array(
+            input_values
+        ).reshape(1, -1)
 
     prediction = crop_model.predict(input_data)
 
@@ -411,6 +516,7 @@ def crop_recommendation():
     if request.method == "POST":
 
         try:
+
             values = {
                 "nitrogen": float(request.form["nitrogen"]),
                 "phosphorus": float(request.form["phosphorus"]),
@@ -424,7 +530,9 @@ def crop_recommendation():
             message = "Recommended Crop: " + predict_crop(values)
 
         except Exception as e:
+
             print("Crop recommendation error:", e)
+
             message = "Prediction error: " + str(e)
 
     return render_template(
@@ -446,6 +554,7 @@ def fertilizer_recommendation():
     if request.method == "POST":
 
         try:
+
             nitrogen = float(request.form["nitrogen"])
             phosphorus = float(request.form["phosphorus"])
             potassium = float(request.form["potassium"])
@@ -456,9 +565,13 @@ def fertilizer_recommendation():
                 "Potassium": potassium
             }
 
-            lowest = min(nutrients, key=nutrients.get)
+            lowest = min(
+                nutrients,
+                key=nutrients.get
+            )
 
             if lowest == "Nitrogen":
+
                 recommendation = (
                     "Nitrogen is the lowest of the three supplied values. "
                     "Consider a nitrogen-containing fertilizer after checking "
@@ -466,6 +579,7 @@ def fertilizer_recommendation():
                 )
 
             elif lowest == "Phosphorus":
+
                 recommendation = (
                     "Phosphorus is the lowest of the three supplied values. "
                     "Consider a phosphorus-containing fertilizer after checking "
@@ -473,6 +587,7 @@ def fertilizer_recommendation():
                 )
 
             elif lowest == "Potassium":
+
                 recommendation = (
                     "Potassium is the lowest of the three supplied values. "
                     "Consider a potassium-containing fertilizer after checking "
@@ -480,13 +595,16 @@ def fertilizer_recommendation():
                 )
 
             if nitrogen == phosphorus == potassium:
+
                 recommendation = (
                     "The three nutrient values are equal. "
                     "Use a soil test to determine the appropriate fertilizer."
                 )
 
         except Exception as e:
+
             print("Fertilizer error:", e)
+
             recommendation = "Please enter valid nutrient values."
 
     return render_template(
@@ -508,36 +626,43 @@ def irrigation_recommendation():
     if request.method == "POST":
 
         try:
+
             temperature = float(request.form["temperature"])
             humidity = float(request.form["humidity"])
             rainfall = float(request.form["rainfall"])
 
             if rainfall >= 150:
+
                 recommendation = (
                     "Low irrigation may be required because rainfall is high. "
                     "Check soil moisture before watering."
                 )
 
             elif temperature >= 30 and humidity < 50 and rainfall < 50:
+
                 recommendation = (
                     "High irrigation may be required. "
                     "Check soil moisture and water the crop regularly."
                 )
 
             elif temperature >= 30 or rainfall < 50:
+
                 recommendation = (
                     "Moderate to high irrigation may be needed. "
                     "Check soil moisture before watering."
                 )
 
             else:
+
                 recommendation = (
                     "Moderate irrigation may be sufficient. "
                     "Monitor soil moisture and weather conditions."
                 )
 
         except Exception as e:
+
             print("Irrigation error:", e)
+
             recommendation = "Please enter valid values."
 
     return render_template(
@@ -552,15 +677,16 @@ def irrigation_recommendation():
 
 @app.route("/ai_prediction", methods=["GET", "POST"])
 @login_required
-
-
 def ai_prediction():
+
     print("ai prediction function called")
 
     if request.method == "GET":
+
         return render_template("ai_prediction.html")
 
     try:
+
         # 1. Collect agricultural input values
         values = {
             "nitrogen": float(request.form["nitrogen"]),
@@ -573,7 +699,9 @@ def ai_prediction():
         }
 
         # 2. Crop recommendation
-        prediction = "Recommended Crop: " + str(predict_crop(values))
+        prediction = (
+            "Recommended Crop: " + str(predict_crop(values))
+        )
 
         # 3. Fertilizer recommendation
         nutrients = {
@@ -582,14 +710,24 @@ def ai_prediction():
             "Potassium": values["potassium"]
         }
 
-        lowest = min(nutrients, key=nutrients.get)
+        lowest = min(
+            nutrients,
+            key=nutrients.get
+        )
 
-        if values["nitrogen"] == values["phosphorus"] == values["potassium"]:
+        if (
+            values["nitrogen"]
+            == values["phosphorus"]
+            == values["potassium"]
+        ):
+
             fertilizer_recommendation = (
                 "Nutrient values are equal. Please use a soil test "
                 "to determine the appropriate fertilizer."
             )
+
         else:
+
             fertilizer_recommendation = (
                 lowest + " is the lowest supplied nutrient. "
                 "Check soil-test recommendations before choosing fertilizer."
@@ -601,21 +739,28 @@ def ai_prediction():
         rainfall = values["rainfall"]
 
         if rainfall >= 150:
+
             irrigation_recommendation = (
                 "Low irrigation may be required because rainfall is high. "
                 "Check soil moisture before watering."
             )
+
         elif temperature >= 30 and humidity < 50 and rainfall < 50:
+
             irrigation_recommendation = (
                 "High irrigation may be required. "
                 "Check soil moisture and water regularly."
             )
+
         elif temperature >= 30 or rainfall < 50:
+
             irrigation_recommendation = (
                 "Moderate to high irrigation may be needed. "
                 "Check soil moisture."
             )
+
         else:
+
             irrigation_recommendation = (
                 "Moderate irrigation may be sufficient. "
                 "Monitor soil moisture and weather conditions."
@@ -624,39 +769,61 @@ def ai_prediction():
         # 5. Plant disease detection
         disease_prediction = ""
 
-        file = request.files.get("leaf_image")
+        uploaded_file = request.files.get("leaf_image")
 
         try:
-            if not file or not file.filename:
+
+            if not uploaded_file or not uploaded_file.filename:
+
                 disease_prediction = "Please upload a leaf image."
-            elif disease_model is None:
-                disease_prediction = "Disease model is not loaded."
+
             else:
+
                 from PIL import Image
 
-                image = Image.open(file.stream).convert("RGB")
+                model, classes = get_disease_model()
+
+                image = Image.open(
+                    uploaded_file.stream
+                ).convert("RGB")
+
                 image = image.resize((128, 128))
 
                 image_array = np.array(image)
-                image_array = np.expand_dims(image_array, axis=0)
 
-                result = disease_model.predict(
+                image_array = np.expand_dims(
                     image_array,
-                    verbose=0
+                    axis=0
                 )
 
-                predicted_index = int(np.argmax(result[0]))
+                with disease_prediction_lock:
 
-                if predicted_index >= len(disease_classes):
+                    result = model.predict(
+                        image_array,
+                        verbose=0
+                    )
+
+                predicted_index = int(
+                    np.argmax(result[0])
+                )
+
+                if predicted_index >= len(classes):
+
                     disease_prediction = "Disease category not found."
+
                 else:
-                    disease_prediction = disease_classes[predicted_index]
+
+                    disease_prediction = classes[predicted_index]
 
         except Exception as e:
-            print("Disease prediction error:", e)
-            disease_prediction = "Disease prediction error: " + str(e)
 
-        # 6. Open the separate results page
+            print("Disease prediction error:", e)
+
+            disease_prediction = (
+                "Disease prediction error: " + str(e)
+            )
+
+        # 6. Display results page
         return render_template(
             "ai_result.html",
             prediction=prediction,
@@ -674,12 +841,14 @@ def ai_prediction():
         )
 
     except Exception as e:
+
         print("AI prediction error:", e)
 
         return render_template(
             "ai_prediction.html",
             error="Prediction error: " + str(e)
         )
+
 
 # --------------------------------------------------
 # 17. PLANT DISEASE DETECTION
@@ -693,40 +862,54 @@ def plant_disease():
 
     if request.method == "POST":
 
-        file = request.files.get("leaf_image")
+        uploaded_file = request.files.get("leaf_image")
 
-        if file and file.filename:
+        if uploaded_file and uploaded_file.filename:
 
             try:
-                if disease_model is None:
-                    raise Exception("Disease model is not loaded.")
 
                 from PIL import Image
 
-                image = Image.open(file.stream).convert("RGB")
+                model, classes = get_disease_model()
+
+                image = Image.open(
+                    uploaded_file.stream
+                ).convert("RGB")
+
                 image = image.resize((128, 128))
 
                 image_array = np.array(image)
-                image_array = np.expand_dims(image_array, axis=0)
 
-                # The trained model already contains Rescaling(1/255).
-                result = disease_model.predict(
+                image_array = np.expand_dims(
                     image_array,
-                    verbose=0
+                    axis=0
                 )
 
-                predicted_index = int(np.argmax(result[0]))
+                with disease_prediction_lock:
 
-                if predicted_index >= len(disease_classes):
+                    result = model.predict(
+                        image_array,
+                        verbose=0
+                    )
+
+                predicted_index = int(
+                    np.argmax(result[0])
+                )
+
+                if predicted_index >= len(classes):
+
                     raise Exception("Disease category not found.")
 
-                prediction = disease_classes[predicted_index]
+                prediction = classes[predicted_index]
 
             except Exception as e:
+
                 print("Plant disease prediction error:", e)
+
                 prediction = "Prediction error: " + str(e)
 
         else:
+
             prediction = "Please select a leaf image."
 
     return render_template(
@@ -740,4 +923,5 @@ def plant_disease():
 # --------------------------------------------------
 
 if __name__ == "__main__":
+
     app.run(debug=True)
